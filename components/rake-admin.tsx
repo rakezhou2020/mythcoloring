@@ -7,6 +7,7 @@ type Page = { id: string; title: string; slug: string; thumbnail_url: string | n
 type Dashboard = { totals: number[]; recent: Page[] };
 type Taxonomy = { id: string; name: string; slug: string; page_count?: number };
 type ProductLink = { id: string; page_id: string; title: string; slug: string; thumbnail_url: string | null; url: string; platform: string; market: string | null; enabled: number };
+type Video = { id: string; title: string; slug: string; description: string; category_slug: string | null; duration_seconds: number; status: string; video_key: string; cover_key: string; updated_at: string };
 type AuthState = "loading" | "guest" | "admin";
 type RelationshipAction = "set_category" | "assign_theme" | "remove_theme";
 
@@ -20,7 +21,7 @@ const ui = {
   save: "保存", cancel: "取消", edit: "编辑", disable: "停用", enable: "启用", missing: "未添加", linked: "已关联",
 };
 
-const nav = [[ui.dashboard, "/rake/"], [ui.pages, "/rake/coloring-pages/"], [ui.themes, "/rake/themes/"], [ui.amazonLinks, "/rake/product-links/"]];
+const nav = [[ui.dashboard, "/rake/"], [ui.pages, "/rake/coloring-pages/"], [ui.themes, "/rake/themes/"], ["视频管理", "/rake/videos/"], [ui.amazonLinks, "/rake/product-links/"]];
 const localizeError = (message: string) => {
   if (/[\u4e00-\u9fff]/.test(message)) return message;
   if (/incorrect password/i.test(message)) return "密码错误";
@@ -36,12 +37,19 @@ const api = async <T,>(path: string, init?: RequestInit): Promise<T> => {
   if (!response.ok) throw new Error(localizeError(payload.error ?? ""));
   return payload;
 };
+const videoApi = async <T,>(path: string, form: FormData, method: "POST" | "PATCH" = "POST"): Promise<T> => {
+  const response = await fetch(`/api/rake/${path}`, { method, body: form, credentials: "same-origin" });
+  const payload = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(localizeError(payload.error ?? ""));
+  return payload;
+};
 
 export function RakeAdmin() {
   const [auth, setAuth] = useState<AuthState>("loading");
   const [pathname, setPathname] = useState("/rake/");
   const [dashboard, setDashboard] = useState<Dashboard | null>(null);
   const [pages, setPages] = useState<Page[]>([]);
+  const [videos, setVideos] = useState<Video[]>([]);
   const [categories, setCategories] = useState<Taxonomy[]>([]);
   const [themes, setThemes] = useState<Taxonomy[]>([]);
   const [selected, setSelected] = useState<string[]>([]);
@@ -58,6 +66,7 @@ export function RakeAdmin() {
     setCategories(nextCategories); setThemes(nextThemes);
   };
   const refreshPages = async () => setPages(await api<Page[]>(listPath));
+  const refreshVideos = async () => setVideos(await api<Video[]>("videos"));
   const navigate = (href: string) => { window.history.pushState({}, "", href); setPathname(href); };
 
   useEffect(() => { api<{ authenticated: boolean }>("session").then(() => setAuth("admin")).catch(() => setAuth("guest")); }, []);
@@ -69,6 +78,7 @@ export function RakeAdmin() {
       try {
         if (section === "dashboard") setDashboard(await api<Dashboard>("dashboard"));
         if (["coloring-pages", "themes", "product-links"].includes(section)) await Promise.all([refreshPages(), refreshTaxonomy()]);
+        if (section === "videos") await Promise.all([refreshVideos(), refreshTaxonomy()]);
       } catch (loadError) { setError(localizeError((loadError as Error).message)); }
     };
     void load();
@@ -101,6 +111,7 @@ export function RakeAdmin() {
       {section === "dashboard" && <DashboardView data={dashboard} navigate={navigate} />}
       {section === "coloring-pages" && <PagesView pages={pages} categories={categories} themes={themes} query={query} setQuery={setQuery} categoryFilter={categoryFilter} setCategoryFilter={setCategoryFilter} themeFilter={themeFilter} setThemeFilter={setThemeFilter} selected={selected} setSelected={setSelected} runRelationship={runRelationship} />}
       {section === "themes" && <ThemesView pages={pages} themes={themes} selected={selected} setSelected={setSelected} runRelationship={runRelationship} />}
+      {section === "videos" && <VideosView videos={videos} categories={categories} onRefresh={refreshVideos} onNotice={setNotice} onError={setError} />}
       {section === "product-links" && <ProductLinksView pages={pages} onNotice={setNotice} onError={setError} />}
     </main>
   </div>;
@@ -145,6 +156,35 @@ function ProductLinksView({ pages, onNotice, onError }: { pages: Page[]; onNotic
   const save = async (event: FormEvent) => { event.preventDefault(); if (!pageId || !url) return; setSaving(true); try { if (editing) await api(`product-links/${editing.id}`, { method: "PATCH", body: JSON.stringify({ pageId, platform: "amazon", market: "US", label: "Get This Artwork as a Poster", url, enabled: Boolean(editing.enabled) }) }); else await api("product-links", { method: "POST", body: JSON.stringify({ pageId, platform: "amazon", market: "US", label: "Get This Artwork as a Poster", url }) }); onNotice(editing ? "Amazon 链接更新成功。" : "Amazon 链接保存成功。"); reset(); await refresh(); } catch (saveError) { onError(localizeError((saveError as Error).message)); } finally { setSaving(false); } };
   const toggle = async (link: ProductLink) => { try { await api(`product-links/${link.id}`, { method: "PATCH", body: JSON.stringify({ pageId: link.page_id, platform: link.platform, market: link.market, label: "Get This Artwork as a Poster", url: link.url, enabled: !Boolean(link.enabled) }) }); onNotice(link.enabled ? "Amazon 链接已停用。" : "Amazon 链接已启用。"); await refresh(); } catch (toggleError) { onError(localizeError((toggleError as Error).message)); } };
   return <><div className={styles.heading}><div><p className={styles.kicker}>{ui.amazonLinks}</p><h1>海报商品链接</h1><p>当前有 {links.filter((link) => link.enabled).length} 条已启用链接</p></div></div><section className={styles.formPanel}><h2>{editing ? "编辑 Amazon 链接" : "添加 Amazon 链接"}</h2><form onSubmit={save}><select value={pageId} onChange={(event) => choosePage(event.target.value)} required><option value="">选择涂色页面</option>{pages.map((page) => <option key={page.id} value={page.id}>{page.title}</option>)}</select><input type="url" value={url} onChange={(event) => setUrl(event.target.value)} placeholder="https://www.amazon.com/..." required /><button disabled={saving}>{saving ? "正在保存…" : editing ? "保存修改" : "添加 Amazon 链接"}</button>{editing && <button type="button" className={styles.secondary} onClick={reset}>{ui.cancel}</button>}</form></section><section className={styles.tablePanel}><div className={styles.tableScroll}><table><thead><tr><th>{ui.preview}</th><th>涂色页面</th><th>Amazon 链接</th><th>{ui.status}</th><th>{ui.actions}</th></tr></thead><tbody>{links.map((link) => <tr key={link.id}><td>{link.thumbnail_url ? <img className={styles.thumb} src={link.thumbnail_url} alt="" /> : <span className={styles.emptyThumb}>—</span>}</td><td><strong>{link.title}</strong><small>/{link.slug}</small></td><td className={styles.url}><a href={link.url} target="_blank" rel="noreferrer">打开 Amazon 链接</a></td><td><Status value={link.enabled ? "Enabled" : "Disabled"} /></td><td><div className={styles.rowActions}><button className={styles.secondary} onClick={() => { setEditing(link); setPageId(link.page_id); setUrl(link.url); }}>{ui.edit}</button><button className={styles.textButton} onClick={() => void toggle(link)}>{link.enabled ? ui.disable : ui.enable}</button></div></td></tr>)}</tbody></table></div>{!links.length && <p className={styles.empty}>暂未添加 Amazon 链接。</p>}</section></>;
+}
+
+function VideosView({ videos, categories, onRefresh, onNotice, onError }: { videos: Video[]; categories: Taxonomy[]; onRefresh: () => Promise<void>; onNotice: (value: string) => void; onError: (value: string) => void }) {
+  const [editing, setEditing] = useState<Video | null>(null); const [saving, setSaving] = useState(false);
+  const reset = () => setEditing(null);
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault(); const form = event.currentTarget; const data = new FormData(form);
+    const videoFile = data.get("video"); const coverFile = data.get("cover");
+    if (!editing && (!(videoFile instanceof File) || !videoFile.size || !(coverFile instanceof File) || !coverFile.size)) { onError("请上传 MP4 视频和封面图片。"); return; }
+    setSaving(true);
+    try {
+      await videoApi(editing ? `videos/${editing.id}` : "videos", data, editing ? "PATCH" : "POST");
+      onNotice(editing ? "视频已更新。" : "视频已保存。发布后会立即出现在视频栏目中。"); reset(); form.reset(); await onRefresh();
+    } catch (saveError) { onError((saveError as Error).message); } finally { setSaving(false); }
+  };
+  return <><div className={styles.heading}><div><p className={styles.kicker}>COLORING IN MOTION</p><h1>视频管理</h1><p>上传竖版 MP4、封面和简短说明。发布后无需重新构建网站。</p></div></div>
+    <section className={`${styles.formPanel} ${styles.videoFormPanel}`}><h2>{editing ? "编辑视频" : "添加视频"}</h2><form onSubmit={submit} encType="multipart/form-data">
+      <input name="title" defaultValue={editing?.title ?? ""} placeholder="English video title" required />
+      <input name="slug" defaultValue={editing?.slug ?? ""} placeholder="video-slug" pattern="[a-z0-9]+(?:-[a-z0-9]+)*" required />
+      <select name="categorySlug" defaultValue={editing?.category_slug ?? ""}><option value="">不关联分类</option>{categories.map((category) => <option key={category.id} value={category.slug}>{category.name}</option>)}</select>
+      <input name="durationSeconds" type="number" min="0" defaultValue={editing?.duration_seconds || ""} placeholder="Duration in seconds (optional)" />
+      <select name="status" defaultValue={editing?.status ?? "draft"}><option value="draft">草稿</option><option value="published">发布</option><option value="hidden">下架</option></select>
+      <label className={styles.fileField}>MP4 视频{editing ? "（留空则保留当前文件）" : ""}<input name="video" type="file" accept="video/mp4" required={!editing} /></label>
+      <label className={styles.fileField}>竖版封面{editing ? "（留空则保留当前封面）" : ""}<input name="cover" type="file" accept="image/jpeg,image/png,image/webp" required={!editing} /></label>
+      <textarea name="description" defaultValue={editing?.description ?? ""} placeholder="Short English description (optional)" maxLength={300} rows={3} />
+      <div className={styles.formActions}><button disabled={saving}>{saving ? "正在保存…" : editing ? "保存视频" : "上传视频"}</button>{editing && <button type="button" className={styles.secondary} onClick={reset}>{ui.cancel}</button>}</div>
+    </form></section>
+    <section className={styles.tablePanel}><div className={styles.panelHeader}><div><h2>视频库</h2><p>{videos.length} 个视频记录。仅“发布”状态会显示在 /videos/。</p></div></div><div className={styles.tableScroll}><table><thead><tr><th>标题 / slug</th><th>分类</th><th>时长</th><th>{ui.status}</th><th>{ui.updated}</th><th>{ui.actions}</th></tr></thead><tbody>{videos.map((video) => <tr key={video.id}><td><strong>{video.title}</strong><small>/videos/{video.slug}/</small></td><td>{video.category_slug || <span className={styles.muted}>—</span>}</td><td>{video.duration_seconds ? `${Math.floor(video.duration_seconds / 60)}:${String(video.duration_seconds % 60).padStart(2, "0")}` : "—"}</td><td><Status value={video.status} /></td><td>{dateLabel(video.updated_at)}</td><td><div className={styles.rowActions}><button className={styles.secondary} onClick={() => setEditing(video)}>{ui.edit}</button></div></td></tr>)}</tbody></table></div>{!videos.length && <p className={styles.empty}>尚未上传视频。</p>}</section>
+  </>;
 }
 
 function Status({ value }: { value: string }) { return <span className={`${styles.status} ${styles[`status${value.replace(/[^a-z]/gi, "")}`] ?? ""}`}>{statusLabel(value)}</span>; }

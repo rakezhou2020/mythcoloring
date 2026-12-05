@@ -51,6 +51,18 @@ function clearSessionCookie() {
   return `${sessionCookie}=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax`;
 }
 async function body(request) { try { return await request.json(); } catch { return {}; } }
+const videoMimeTypes = new Set(["video/mp4"]);
+const coverMimeTypes = new Set(["image/jpeg", "image/png", "image/webp"]);
+const fileValue = (form, key) => { const value = form.get(key); return value && typeof value === "object" && typeof value.arrayBuffer === "function" && value.name && value.size > 0 ? value : null; };
+const safeSlug = (value) => /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value);
+const safeExtension = (file, fallback) => { const extension = text(file.name).split(".").pop()?.toLowerCase(); return /^[a-z0-9]{1,5}$/.test(extension || "") ? extension : fallback; };
+async function putVideoFile(bucket, key, file) { await bucket.put(key, await file.arrayBuffer(), { httpMetadata: { contentType: file.type } }); return key; }
+async function videoFormValues(request, existing = null) {
+  const form = await request.formData();
+  const title = text(form.get("title")); const slug = text(form.get("slug")); const description = text(form.get("description")); const categorySlug = text(form.get("categorySlug")) || null;
+  const durationSeconds = Math.max(0, Math.floor(Number(text(form.get("durationSeconds"), "0")) || 0)); const status = statusValues.has(text(form.get("status"))) ? text(form.get("status")) : "draft";
+  return { form, title, slug, description, categorySlug, durationSeconds, status, video: fileValue(form, "video"), cover: fileValue(form, "cover"), existing };
+}
 async function audit(db, actor, action, entity, entityId, details = {}) {
   await db.prepare("INSERT INTO admin_audit_log (id, actor_email, action, entity_type, entity_id, details_json) VALUES (?, ?, ?, ?, ?, ?)").bind(id(), actor, action, entity, entityId, JSON.stringify(details)).run();
 }
@@ -90,6 +102,29 @@ export async function onRequest(context) {
   if (!actor) return json({ error: "Administrator login is required." }, 401);
   const db = context.env.MYTHCOLORING_DB;
   if (!db) return json({ error: "MYTHCOLORING_DB is not bound." }, 503);
+  if (path === "videos" && method === "GET") return json((await db.prepare("SELECT id,title,slug,description,category_slug,duration_seconds,status,video_key,cover_key,created_at,updated_at FROM videos ORDER BY updated_at DESC").all()).results);
+  if (path === "videos" && method === "POST") {
+    const values = await videoFormValues(context.request); const bucket = context.env.MYTHCOLORING_MEDIA;
+    if (!values.title || !safeSlug(values.slug)) return json({ error: "An English title and lowercase hyphenated slug are required." }, 422);
+    if (!bucket) return json({ error: "MYTHCOLORING_MEDIA R2 binding is not configured." }, 503);
+    if (!values.video || !videoMimeTypes.has(values.video.type) || !values.cover || !coverMimeTypes.has(values.cover.type)) return json({ error: "Upload one MP4 video and one JPEG, PNG, or WebP cover image." }, 422);
+    if (values.video.size > 100 * 1024 * 1024 || values.cover.size > 12 * 1024 * 1024) return json({ error: "Video must be 100 MB or smaller and the cover must be 12 MB or smaller." }, 413);
+    const videoId = id(); const videoKey = `videos/${videoId}/video.${safeExtension(values.video, "mp4")}`; const coverKey = `videos/${videoId}/cover.${safeExtension(values.cover, "jpg")}`;
+    try { await putVideoFile(bucket, videoKey, values.video); await putVideoFile(bucket, coverKey, values.cover); await db.prepare("INSERT INTO videos (id,title,slug,description,video_key,cover_key,category_slug,duration_seconds,status) VALUES (?,?,?,?,?,?,?,?,?)").bind(videoId, values.title, values.slug, values.description, videoKey, coverKey, values.categorySlug, values.durationSeconds, values.status).run(); } catch { await bucket.delete(videoKey).catch(() => undefined); await bucket.delete(coverKey).catch(() => undefined); return json({ error: "Unable to save the video. The slug may already exist." }, 409); }
+    await audit(db, actor, "create", "video", videoId); return json({ id: videoId }, 201);
+  }
+  const videoMatch = path.match(/^videos\/([^/]+)$/);
+  if (videoMatch && method === "PATCH") {
+    const existing = await db.prepare("SELECT * FROM videos WHERE id=?").bind(videoMatch[1]).first(); if (!existing) return json({ error: "Not found." }, 404);
+    const values = await videoFormValues(context.request, existing); const bucket = context.env.MYTHCOLORING_MEDIA;
+    if (!values.title || !safeSlug(values.slug)) return json({ error: "An English title and lowercase hyphenated slug are required." }, 422);
+    if ((values.video || values.cover) && !bucket) return json({ error: "MYTHCOLORING_MEDIA R2 binding is not configured." }, 503);
+    if (values.video && (!videoMimeTypes.has(values.video.type) || values.video.size > 100 * 1024 * 1024)) return json({ error: "Video must be an MP4 file of 100 MB or smaller." }, 422);
+    if (values.cover && (!coverMimeTypes.has(values.cover.type) || values.cover.size > 12 * 1024 * 1024)) return json({ error: "Cover must be a JPEG, PNG, or WebP image of 12 MB or smaller." }, 422);
+    let videoKey = existing.video_key; let coverKey = existing.cover_key;
+    try { if (values.video) { videoKey = `videos/${existing.id}/video.${safeExtension(values.video, "mp4")}`; await putVideoFile(bucket, videoKey, values.video); } if (values.cover) { coverKey = `videos/${existing.id}/cover.${safeExtension(values.cover, "jpg")}`; await putVideoFile(bucket, coverKey, values.cover); } await db.prepare("UPDATE videos SET title=?,slug=?,description=?,video_key=?,cover_key=?,category_slug=?,duration_seconds=?,status=?,updated_at=? WHERE id=?").bind(values.title, values.slug, values.description, videoKey, coverKey, values.categorySlug, values.durationSeconds, values.status, now(), existing.id).run(); } catch { return json({ error: "Unable to update the video. The slug may already exist." }, 409); }
+    await audit(db, actor, "update", "video", existing.id); return json({ ok: true });
+  }
   if (path === "dashboard" && method === "GET") {
     const rows = await db.batch(["SELECT COUNT(*) AS value FROM coloring_pages", "SELECT COUNT(*) AS value FROM coloring_pages WHERE status='published'", "SELECT COUNT(*) AS value FROM coloring_pages WHERE status='draft'", "SELECT COUNT(*) AS value FROM coloring_pages WHERE status='hidden'", "SELECT COUNT(*) AS value FROM themes", "SELECT COUNT(*) AS value FROM categories", "SELECT COUNT(*) AS value FROM media", "SELECT COUNT(DISTINCT page_id) AS value FROM product_links WHERE enabled=1", "SELECT COUNT(*) AS value FROM coloring_pages WHERE id NOT IN (SELECT DISTINCT page_id FROM product_links WHERE enabled=1)"].map((sql) => db.prepare(sql)));
     const recent = await db.prepare("SELECT id, title, slug, status, updated_at FROM coloring_pages ORDER BY created_at DESC LIMIT 8").all();

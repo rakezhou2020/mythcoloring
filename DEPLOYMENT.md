@@ -60,3 +60,9 @@ can be served by a static HTTP server; `next start` does not serve static export
 - Product fields support later theme, type, difficulty, and creature filtering.
 - Run `npm run build` and `node scripts/verify-export.mjs` before pushing.
 - Trailing-slash routes export to directory index files for Cloudflare Pages.
+
+## Video column
+
+`/videos/`, `/videos/[slug]/`, `/videos/media/*`, and `/video-sitemap.xml` are the only dynamic video paths. They are served by Cloudflare Pages Functions; all existing pages remain static exports.
+
+Before using video uploads in `/rake/videos/`, apply `migrations/cloudflare-d1/0021_videos.sql` once to `MYTHCOLORING_DB`, then add a Pages **R2 bucket binding** named `MYTHCOLORING_MEDIA` that points to the existing media bucket. The binding needs read/write access. Video objects are stored beneath the `videos/` prefix, so existing image objects are not changed. No public R2 hostname is required: the scoped `/videos/media/*` function streams only video-column objects.

@@ -60,6 +60,7 @@ gtag('config', 'G-SXX19XB9FJ');`}
             <Link href="/coloring-pages/">Coloring Pages</Link>
             <Link href="/themes/">Themes</Link>
             <Link href="/creatures/">Creatures</Link>
+            <Link href="/videos/">Videos</Link>
           </nav>
         </header>
         <main id="main">{children}</main>

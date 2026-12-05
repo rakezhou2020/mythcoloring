@@ -12,6 +12,7 @@ function resolve(pathname) {
   const file = join(root, decodeURIComponent(pathname));
   return existsSync(file) && statSync(file).isFile() ? file : join(file, 'index.html');
 }
+const isVideoFunctionRoute = pathname => pathname === '/video-sitemap.xml' || pathname === '/videos/' || pathname.startsWith('/videos/');
 for (const file of files) {
   const html = readFileSync(file, 'utf8');
   const path = '/' + relative(root, file).replaceAll('\\', '/').replace(/index\.html$/, '');
@@ -19,6 +20,7 @@ for (const file of files) {
     const url = new URL(raw.replaceAll('&amp;', '&'), origin + path);
     if (url.origin !== origin) continue;
     if (url.pathname.startsWith('/cdn-cgi/')) continue;
+    if (isVideoFunctionRoute(url.pathname)) continue;
     const target = resolve(url.pathname);
     assert(existsSync(target), `${path}: missing ${url.pathname}`);
     if (url.hash && target.endsWith('.html')) assert(readFileSync(target, 'utf8').includes(`id="${decodeURIComponent(url.hash.slice(1))}"`), `Missing anchor: ${url}`);
@@ -42,6 +44,7 @@ const urls = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(m => m[1]);
 assert.equal(urls.length, titles.size, 'Sitemap must cover public pages');
 for (const url of urls) assert(existsSync(resolve(new URL(url).pathname)), `Sitemap: ${url}`);
 assert(readFileSync(join(root, 'robots.txt'), 'utf8').includes(origin + '/sitemap.xml'));
+assert(readFileSync(join(root, 'robots.txt'), 'utf8').includes(origin + '/video-sitemap.xml'));
 assert(readFileSync(join(root, 'index.html'), 'utf8').includes('<h1>Free Printable Coloring Pages</h1>'));
 assert(readFileSync(join(root, 'index.html'), 'utf8').includes('"@type":"WebSite"'));
 assert(readFileSync(join(root, 'creatures', 'index.html'), 'utf8').includes('<h1>Mythical Creatures Coloring Pages</h1>'));
