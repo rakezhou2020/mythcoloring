@@ -56,6 +56,15 @@ const coverMimeTypes = new Set(["image/jpeg", "image/png", "image/webp"]);
 const fileValue = (form, key) => { const value = form.get(key); return value && typeof value === "object" && typeof value.arrayBuffer === "function" && value.name && value.size > 0 ? value : null; };
 const safeSlug = (value) => /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value);
 const safeExtension = (file, fallback) => { const extension = text(file.name).split(".").pop()?.toLowerCase(); return /^[a-z0-9]{1,5}$/.test(extension || "") ? extension : fallback; };
+const slugFrom = (value) => text(value).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 72);
+const titleFromFile = (file) => {
+  const stem = text(file?.name).replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ").replace(/\s+/g, " ").trim();
+  return stem && /[a-z]/i.test(stem) && !/^(?:video|clip|movie|upload|untitled)?\s*\d*$/i.test(stem) ? stem.replace(/\b\w/g, (letter) => letter.toUpperCase()) : "Coloring Video";
+};
+async function uniqueVideoSlug(db, value, videoId, currentId = "") {
+  const base = slugFrom(value) || `coloring-video-${videoId.slice(0, 8)}`; let candidate = base; let suffix = 2;
+  while (true) { const query = currentId ? "SELECT id FROM videos WHERE slug=? AND id!=?" : "SELECT id FROM videos WHERE slug=?"; const found = await db.prepare(query).bind(...(currentId ? [candidate, currentId] : [candidate])).first(); if (!found) return candidate; candidate = `${base}-${suffix++}`; }
+}
 async function putVideoFile(bucket, key, file) { await bucket.put(key, await file.arrayBuffer(), { httpMetadata: { contentType: file.type } }); return key; }
 async function videoFormValues(request, existing = null) {
   const form = await request.formData();
@@ -105,12 +114,11 @@ export async function onRequest(context) {
   if (path === "videos" && method === "GET") return json((await db.prepare("SELECT id,title,slug,description,category_slug,duration_seconds,status,video_key,cover_key,created_at,updated_at FROM videos ORDER BY updated_at DESC").all()).results);
   if (path === "videos" && method === "POST") {
     const values = await videoFormValues(context.request); const bucket = context.env.MYTHCOLORING_MEDIA;
-    if (!values.title || !safeSlug(values.slug)) return json({ error: "An English title and lowercase hyphenated slug are required." }, 422);
     if (!bucket) return json({ error: "MYTHCOLORING_MEDIA R2 binding is not configured." }, 503);
     if (!values.video || !videoMimeTypes.has(values.video.type) || !values.cover || !coverMimeTypes.has(values.cover.type)) return json({ error: "Upload one MP4 video and one JPEG, PNG, or WebP cover image." }, 422);
     if (values.video.size > 100 * 1024 * 1024 || values.cover.size > 12 * 1024 * 1024) return json({ error: "Video must be 100 MB or smaller and the cover must be 12 MB or smaller." }, 413);
-    const videoId = id(); const videoKey = `videos/${videoId}/video.${safeExtension(values.video, "mp4")}`; const coverKey = `videos/covers/${videoId}.${safeExtension(values.cover, "jpg")}`;
-    try { await putVideoFile(bucket, videoKey, values.video); await putVideoFile(bucket, coverKey, values.cover); await db.prepare("INSERT INTO videos (id,title,slug,description,video_key,cover_key,category_slug,duration_seconds,status) VALUES (?,?,?,?,?,?,?,?,?)").bind(videoId, values.title, values.slug, values.description, videoKey, coverKey, values.categorySlug, values.durationSeconds, values.status).run(); } catch { await bucket.delete(videoKey).catch(() => undefined); await bucket.delete(coverKey).catch(() => undefined); return json({ error: "Unable to save the video. The slug may already exist." }, 409); }
+    const videoId = id(); const title = values.title || titleFromFile(values.video); const slug = await uniqueVideoSlug(db, values.slug || title, videoId); const videoKey = `videos/${videoId}/video.${safeExtension(values.video, "mp4")}`; const coverKey = `videos/covers/${videoId}.${safeExtension(values.cover, "jpg")}`;
+    try { await putVideoFile(bucket, videoKey, values.video); await putVideoFile(bucket, coverKey, values.cover); await db.prepare("INSERT INTO videos (id,title,slug,description,video_key,cover_key,category_slug,duration_seconds,status) VALUES (?,?,?,?,?,?,?,?,?)").bind(videoId, title, slug, values.description, videoKey, coverKey, values.categorySlug, values.durationSeconds, values.status).run(); } catch { await bucket.delete(videoKey).catch(() => undefined); await bucket.delete(coverKey).catch(() => undefined); return json({ error: "Unable to save the video." }, 409); }
     await audit(db, actor, "create", "video", videoId); return json({ id: videoId }, 201);
   }
   const videoMatch = path.match(/^videos\/([^/]+)$/);
