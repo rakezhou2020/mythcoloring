@@ -1,5 +1,5 @@
 import { publishedThemes } from "../data/themes";
-import { cardImageSrc } from "../lib/display-image";
+import { CardImage } from "./card-image";
 export function ThemeCards() {
   return (
     <div className="theme-grid">
@@ -10,8 +10,8 @@ export function ThemeCards() {
           key={t.slug}
         >
           {t.heroImage && (
-            <img
-              src={cardImageSrc(t.heroImage)}
+            <CardImage
+              src={t.heroImage}
               loading="lazy"
               alt={t.name + " collection artwork"}
               width={600}

@@ -34,6 +34,6 @@ export function displayImageSrc(src: string) {
 
 export function cardImageSrc(src: string) {
   return process.env.NODE_ENV === "production" && /^\/(coloring-pages|products|themes)\//.test(src)
-    ? `/cards${src}.webp`
+    ? `/card-previews${src}.webp`
     : displayImageSrc(src);
 }

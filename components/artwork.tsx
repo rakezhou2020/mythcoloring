@@ -1,4 +1,5 @@
-import { cardImageSrc, displayImageSrc } from "../lib/display-image";
+import { displayImageSrc } from "../lib/display-image";
+import { CardImage } from "./card-image";
 
 export function Artwork({
   name,
@@ -15,10 +16,11 @@ export function Artwork({
   priority?: boolean;
   card?: boolean;
 }) {
+  const Image = card ? CardImage : "img";
   if (src)
     return (
-      <img
-        src={card ? cardImageSrc(src) : displayImageSrc(src)}
+      <Image
+        src={card ? src : displayImageSrc(src)}
         decoding={card ? "async" : "auto"}
         alt={alt ?? name + (colored ? " coloring inspiration" : " free printable coloring page")}
         width={600}

@@ -13,7 +13,7 @@ console.log(`Building ${pending.length} card previews`);
 async function worker() {
   while (pending.length) {
     const path = pending.pop();
-    const target = join("out", "cards", path + ".webp");
+    const target = join("public", "card-previews", path + ".webp");
     await mkdir(dirname(target), { recursive: true });
     await sharp(join("public", path)).rotate()
       .resize(480, 640, { fit: "inside", withoutEnlargement: true })
