@@ -27,6 +27,7 @@ import { december4Pages } from "./december-4-pages";
 import { december5Part1Pages } from "./december-5-1-pages";
 import { december5Pages } from "./december-5-pages";
 import { december7Pages } from "./december-7-pages";
+import { december8Pages } from "./december-8-pages";
 
 // This catalog is intentionally independent from data/coloring-pages.ts.
 // Add ordinary printable content here; mythology creatures remain in their
@@ -77,6 +78,7 @@ export const standardColoringPages: StandardColoringPage[] = [
   ...december5Part1Pages,
   ...december5Pages,
   ...december7Pages,
+  ...december8Pages,
   ...octoberHalloweenMiniPages,
   ...octoberHalloweenCharacterPages,
   ...octoberAnimeHalloweenPages,
