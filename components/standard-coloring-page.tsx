@@ -6,6 +6,8 @@ import { trackColoringEvent } from "../lib/analytics";
 
 export function StandardColoringPage({ page }: { page: StandardColoringPage }) {
   const [view, setView] = useState<"line" | "color">("line");
+  const [loaded, setLoaded] = useState("");
+  const [failed, setFailed] = useState("");
   const image = view === "line" ? page.lineArtImage : page.colorImage;
 
   async function printCurrentImage() {
@@ -64,7 +66,12 @@ export function StandardColoringPage({ page }: { page: StandardColoringPage }) {
         <button role="tab" aria-selected={view === "line"} onClick={() => setView("line")}>Line Art</button>
         <button role="tab" aria-selected={view === "color"} onClick={() => { setView("color"); trackColoringEvent("color_reference_view", { slug: page.slug, category: page.categorySlug, title: page.title }); }}>Color</button>
       </div>
-      <img className="standard-artwork" src={image} alt={page.imageAlt} width={1200} height={1500} />
+      <div role="status">
+        {failed === image ? <a href={image}>Unable to load image. Open original</a>
+          : view === "color" && loaded !== image ? "Loading color artwork…" : null}
+      </div>
+      <img className="standard-artwork" src={image} alt={page.imageAlt} width={1200} height={1500}
+        fetchPriority="high" onLoad={() => { setLoaded(image); setFailed(""); }} onError={() => setFailed(image)} />
       <div className="standard-actions">
         <button className="button primary" onClick={printCurrentImage}>Print Coloring Page</button>
         <button className="button" onClick={downloadCurrentImage}>Download PNG</button>

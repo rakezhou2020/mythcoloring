@@ -1,3 +1,4 @@
+import { cardData } from "../../../lib/card-data";
 import { notFound } from "next/navigation";
 import { publishedThemes } from "../../../data/themes";
 import { publishedColoringPages } from "../../../data/coloring-pages";
@@ -43,7 +44,7 @@ export default async function Page({ params }: Props) {
         </header>
         <section aria-label={`${collectionTheme.name} coloring pages`}>
           <p className="catalog-note">Printable artwork is available below.</p>
-          <StandardCategoryGrid items={pages} />
+          <StandardCategoryGrid items={pages.map(cardData)} />
         </section>
       </div>
     );

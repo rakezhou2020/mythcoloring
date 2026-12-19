@@ -1,4 +1,3 @@
-import Link from "next/link";
 
 type BreadcrumbItem = { label: string; href?: string };
 
@@ -9,7 +8,7 @@ export function Breadcrumbs({ items }: { items: BreadcrumbItem[] }) {
         {items.map((item, index) => (
           <li key={item.label}>
             {item.href && index < items.length - 1 ? (
-              <Link href={item.href}>{item.label}</Link>
+              <a href={item.href}>{item.label}</a>
             ) : (
               <span aria-current={index === items.length - 1 ? "page" : undefined}>
                 {item.label}

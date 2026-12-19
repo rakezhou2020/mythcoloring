@@ -49,10 +49,10 @@ export function ColoringGrid({ items, randomize = false, limit }: ColoringGridPr
               aria-label={"Preview " + item.title + " " + item.type}
             >
               <div className="art-layer">
-                <Artwork name={item.title} src={item.lineArtImage} />
+                <Artwork card name={item.title} src={item.lineArtImage} />
               </div>
               <div className="art-layer color-layer" aria-hidden="true">
-                <Artwork name={item.title} src={item.colorGuideImage ?? item.finishedImage} colored />
+                <Artwork card name={item.title} src={item.colorGuideImage ?? item.finishedImage} colored />
               </div>
               <span className="preview-hint" aria-hidden="true">View color artwork</span>
             </button>

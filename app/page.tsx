@@ -1,4 +1,5 @@
-import Link from "next/link";
+import { weeklyStableOrder } from "../lib/stable-order";
+import { cardData } from "../lib/card-data";
 import { Artwork } from "../components/artwork";
 import { ColoringGrid } from "../components/coloring-grid";
 import { StandardColoringGrid } from "../components/standard-coloring-grid";
@@ -65,12 +66,12 @@ export default function Home() {
           </p>
           <p className="hero-secondary">Clean line art, color references, and easy one-click printing.</p>
           <div className="hero-actions">
-            <Link className="button primary" href="/coloring-pages/">
+            <a className="button primary" href="/coloring-pages/">
               Browse Coloring Pages
-            </Link>
-            <Link className="button" href="/themes/">
+            </a>
+            <a className="button" href="/themes/">
               Explore Themes
-            </Link>
+            </a>
           </div>
           <p className="hero-note">Always free · No signup</p>
         </div>
@@ -82,9 +83,9 @@ export default function Home() {
             <p className="eyebrow">Legends to discover</p>
             <h2>Mythical Creature Coloring Pages</h2>
           </div>
-          <Link className="text-link" href="/coloring-pages/">
+          <a className="text-link" href="/coloring-pages/">
             View all coloring pages →
-          </Link>
+          </a>
         </div>
         <p className="catalog-note">
           Explore four featured mythical creature printables, then browse the
@@ -97,30 +98,30 @@ export default function Home() {
         />
       </section>
       <section className="section wrap home-popular-categories">
-        <div className="section-heading"><div><p className="eyebrow">Start exploring</p><h2>Popular Categories</h2></div><Link className="text-link" href="/coloring-pages/">View All Coloring Pages →</Link></div>
+        <div className="section-heading"><div><p className="eyebrow">Start exploring</p><h2>Popular Categories</h2></div><a className="text-link" href="/coloring-pages/">View All Coloring Pages →</a></div>
         <div className="popular-category-grid">
-          {popularCategories.map((category) => <Link className="popular-category-card" href={category.href} key={category.name}>
+          {popularCategories.map((category) => <a className="popular-category-card" href={category.href} key={category.name}>
             <div className="popular-category-copy"><p className="eyebrow">{category.count}</p><h3>{category.name}</h3><p>{category.description}</p><span className="card-cta">Explore <span aria-hidden="true">→</span></span></div>
-            <div className="popular-category-art"><Artwork name={category.name} src={category.image} alt={category.alt} /></div>
-          </Link>)}
+            <div className="popular-category-art"><Artwork card name={category.name} src={category.image} alt={category.alt} /></div>
+          </a>)}
         </div>
       </section>
       {halloweenPreview && <section className="section wrap halloween-home-entry" aria-labelledby="halloween-home-entry">
-        <div className="halloween-home-copy"><p className="eyebrow">Seasonal collection</p><h2 id="halloween-home-entry">Halloween Coloring Pages <span aria-hidden="true">🎃</span></h2><p>Explore printable pumpkins, ghosts, witches, haunted houses, and spooky Halloween designs.</p><Link className="text-link" href="/coloring-pages/halloween/">Explore Halloween Pages <span aria-hidden="true">→</span></Link></div>
-        <div className="halloween-home-art"><Artwork name="Halloween Coloring Pages" src={halloweenPreview.lineArtImage} alt={halloweenPreview.imageAlt} /></div>
+        <div className="halloween-home-copy"><p className="eyebrow">Seasonal collection</p><h2 id="halloween-home-entry">Halloween Coloring Pages <span aria-hidden="true">🎃</span></h2><p>Explore printable pumpkins, ghosts, witches, haunted houses, and spooky Halloween designs.</p><a className="text-link" href="/coloring-pages/halloween/">Explore Halloween Pages <span aria-hidden="true">→</span></a></div>
+        <div className="halloween-home-art"><Artwork card name="Halloween Coloring Pages" src={halloweenPreview.lineArtImage} alt={halloweenPreview.imageAlt} /></div>
       </section>}
       {christmasPreview && <section className="section wrap halloween-home-entry christmas-home-entry" aria-labelledby="christmas-home-entry">
-        <div className="halloween-home-copy"><p className="eyebrow">Seasonal collection</p><h2 id="christmas-home-entry">Christmas Coloring Pages <span aria-hidden="true">❄</span></h2><p>Print Santa, Christmas trees, snowmen, reindeer, gingerbread, and winter holiday designs.</p><Link className="text-link" href="/coloring-pages/christmas/">Explore Christmas Pages <span aria-hidden="true">→</span></Link></div>
-        <div className="halloween-home-art"><Artwork name="Christmas Coloring Pages" src={christmasPreview.lineArtImage} alt={christmasPreview.imageAlt} /></div>
+        <div className="halloween-home-copy"><p className="eyebrow">Seasonal collection</p><h2 id="christmas-home-entry">Christmas Coloring Pages <span aria-hidden="true">❄</span></h2><p>Print Santa, Christmas trees, snowmen, reindeer, gingerbread, and winter holiday designs.</p><a className="text-link" href="/coloring-pages/christmas/">Explore Christmas Pages <span aria-hidden="true">→</span></a></div>
+        <div className="halloween-home-art"><Artwork card name="Christmas Coloring Pages" src={christmasPreview.lineArtImage} alt={christmasPreview.imageAlt} /></div>
       </section>}
       <section className="section wrap explore-coloring-section" aria-labelledby="explore-coloring-pages">
         <div className="section-heading"><div><p className="eyebrow">Start here</p><h2 id="explore-coloring-pages">Explore Coloring Pages</h2></div></div>
         <div className="explore-page-grid">
-          {explorePages.map((page) => <Link className="explore-page-card" href={page.href} key={page.href}>
-            <div className="explore-page-art"><Artwork name={page.title} src={page.image} alt={page.alt} /></div>
+          {explorePages.map((page) => <a className="explore-page-card" href={page.href} key={page.href}>
+            <div className="explore-page-art"><Artwork card name={page.title} src={page.image} alt={page.alt} /></div>
             <div className="explore-page-copy"><h3>{page.title}</h3><p>{page.label}</p></div>
             <span className="explore-page-arrow" aria-hidden="true">→</span>
-          </Link>)}
+          </a>)}
         </div>
       </section>
       <section className="section wrap">
@@ -129,19 +130,18 @@ export default function Home() {
             <p className="eyebrow">Fresh picks</p>
             <h2>New Coloring Pages</h2>
           </div>
-          <Link className="text-link" href="/coloring-pages/">
+          <a className="text-link" href="/coloring-pages/">
             View all coloring pages →
-          </Link>
+          </a>
         </div>
         <p className="catalog-note">
           Discover free flowers, plants, animals, and more creative printables
           from our growing collection.
         </p>
         <StandardColoringGrid
-          items={publishedStandardColoringPages}
+          items={weeklyStableOrder(publishedStandardColoringPages).map(cardData)}
           randomize
           limit={16}
-          deferColors
         />
       </section>
       <section className="section wrap">
@@ -150,18 +150,18 @@ export default function Home() {
         </div>
         <div className="divine-beast-grid">
           {fourDivineBeasts.map((beast) => (
-            <Link
+            <a
               className="divine-beast-card"
               href={`/creatures/${beast.creatureSlug}/`}
               key={beast.id}
             >
-              <Artwork
+              <Artwork card
                 colored
                 name={beast.title}
                 src={beast.finishedImage ?? beast.colorGuideImage}
               />
               <span>{beast.title.replace(" Coloring Page", "")}</span>
-            </Link>
+            </a>
           ))}
         </div>
       </section>
@@ -171,18 +171,18 @@ export default function Home() {
         </div>
         <div className="divine-beast-grid">
           {fourFierceBeasts.map((beast) => (
-            <Link
+            <a
               className="divine-beast-card"
               href={`/creatures/${beast.creatureSlug}/`}
               key={beast.id}
             >
-              <Artwork
+              <Artwork card
                 colored
                 name={beast.title}
                 src={beast.finishedImage ?? beast.colorGuideImage}
               />
               <span>{beast.title.replace(" Coloring Page", "")}</span>
-            </Link>
+            </a>
           ))}
         </div>
       </section>
@@ -197,11 +197,11 @@ export default function Home() {
         <h2>Every creature has a story.</h2>
         <p>
           We bring mythical creatures to life through free printable coloring
-          pages. Start with the Shan Hai Jing, explore our <Link href="/creatures/">mythical creature coloring pages</Link>, and discover a story with every new page.
+          pages. Start with the Shan Hai Jing, explore our <a href="/creatures/">mythical creature coloring pages</a>, and discover a story with every new page.
         </p>
-        <Link className="text-link" href="/about/">
+        <a className="text-link" href="/about/">
           About Myth Coloring →
-        </Link>
+        </a>
       </section>
     </>
   );

@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { ThemeCards } from "../../components/theme-cards";
 import { contentThemes } from "../../data/standard-coloring-pages";
 import { pageMetadata } from "../../lib/seo";
@@ -17,9 +16,9 @@ export default function Page() {
       </header>
       <section className="theme-worlds" aria-label="Theme collections">
         {contentThemes.map((theme) => theme.slug === "chinese-mythology" || theme.slug === "nature" ? (
-          <Link className="theme-world-card" href={theme.slug === "nature" ? "/themes/nature/" : "/themes/shan-hai-jing/"} key={theme.slug}>
+          <a className="theme-world-card" href={theme.slug === "nature" ? "/themes/nature/" : "/themes/shan-hai-jing/"} key={theme.slug}>
             <p className="eyebrow">Theme</p><h2>{theme.name}</h2><p>{theme.description}</p><span className="text-link">Explore {theme.name} →</span>
-          </Link>
+          </a>
         ) : (
           <article className="theme-world-card" key={theme.slug}>
             <p className="eyebrow">Theme · Coming soon</p><h2>{theme.name}</h2><p>{theme.description}</p>

@@ -1,3 +1,4 @@
+import { cardData } from "../../../../lib/card-data";
 import { notFound } from "next/navigation";
 import { Breadcrumbs } from "../../../../components/breadcrumbs";
 import { JsonLd } from "../../../../components/json-ld";
@@ -62,7 +63,7 @@ export default async function StandardPage({ params }: Props) {
       {entityNote && <section className="prose standard-content entity-summary"><h2>About the Subject</h2><p>{entityNote}</p></section>}
       <section className="prose standard-content"><h2>Coloring Tips</h2><ul className="printing-tips">{page.coloringTips.map((tip) => <li key={tip}>{tip}</li>)}</ul></section>
       <section className="prose standard-content"><h2>Frequently Asked Questions</h2><h3>Is this coloring page free?</h3><p>Yes. This {page.title.toLowerCase()} is free to print or download from MythColoring.</p><h3>Can I print this coloring page?</h3><p>Yes. Use the Print Coloring Page button to print the current line-art view, designed for an A4 portrait page.</p><h3>Can I download the coloring page as PNG?</h3><p>Yes. Select the line-art or color view, then choose Download PNG.</p></section>
-      <section className="standard-content"><h2>{relatedHeading}</h2><StandardColoringGrid items={related} limit={8} /></section>
+      <section className="standard-content"><h2>{relatedHeading}</h2><StandardColoringGrid items={related.slice(0, 8).map(cardData)} /></section>
     </div>
   );
 }

@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { publishedCreatures } from "../../data/creatures";
 import { Artwork } from "../../components/artwork";
 import { JsonLd } from "../../components/json-ld";
@@ -28,24 +27,24 @@ export default function Page() {
       <section className="prose category-introduction"><p>These printable mythical creatures bring folklore and ancient imagination to the coloring table. Each real entry in this collection pairs a coloring page with creature notes about its appearance, origins, mythology, and symbolism. Meet legendary creatures from Chinese mythology, including the Azure Dragon Qinglong and the Four Symbols, then print clean line art or use the color reference as a starting point. The collection will grow from genuine artwork and researched stories, rather than empty category pages.</p></section>
       <section className="prose entity-summary" aria-labelledby="creature-quick-guide"><h2 id="creature-quick-guide">What You Will Find Here</h2><p>Each creature page gives a direct answer to what the being is, then separates traditional origin and cultural context from the site&apos;s own artwork interpretation. When a printable is available, the page also explains how to print or download it.</p></section>
       <section className="creature-topic-groups" aria-label="Chinese mythology creature topics">
-        {creatureGroups.map((group) => <section key={group.title}><h2>{group.title}</h2><p>{group.creatures.map((creature, index) => <span key={creature.slug}>{index > 0 && " · "}<Link href={`/creatures/${creature.slug}/`}>{creature.name}</Link></span>)}</p></section>)}
+        {creatureGroups.map((group) => <section key={group.title}><h2>{group.title}</h2><p>{group.creatures.map((creature, index) => <span key={creature.slug}>{index > 0 && " · "}<a href={`/creatures/${creature.slug}/`}>{creature.name}</a></span>)}</p></section>)}
       </section>
       <div className="creature-grid">
         {publishedCreatures.map((c) => (
-          <Link
+          <a
             className="creature-card"
             key={c.slug}
             href={"/creatures/" + c.slug + "/"}
           >
             <div className="creature-art">
-              <Artwork name={c.name} src={c.heroImage} colored />
+              <Artwork card name={c.name} src={c.heroImage} colored />
             </div>
             <div className="card-body">
               <h2>{c.name}</h2>
               <p>{c.shortDescription}</p>
               <span className="text-link">Read the story →</span>
             </div>
-          </Link>
+          </a>
         ))}
       </div>
     </div>

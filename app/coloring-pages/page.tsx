@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { standardColoringCategories } from "../../data/standard-coloring-pages";
 import { pageMetadata } from "../../lib/seo";
 export const metadata = pageMetadata(
@@ -20,19 +19,19 @@ export default function Page() {
       <section aria-label="Coloring page categories">
         <p className="catalog-note">All printable pages are free. More categories are being prepared.</p>
         <div className="category-grid">
-          <Link className="category-card" href="/themes/shan-hai-jing/">
+          <a className="category-card" href="/themes/shan-hai-jing/">
             <p className="eyebrow">Coloring Pages</p>
             <h2>Mythology</h2>
             <p>Explore mythical creature coloring pages, color guides, and stories from ancient legends.</p>
             <span className="text-link">Explore Mythology →</span>
-          </Link>
+          </a>
           {standardColoringCategories.map((category) => category.status === "published" ? (
-            <Link className="category-card" href={`/coloring-pages/${category.slug}/`} key={category.slug}>
+            <a className="category-card" href={`/coloring-pages/${category.slug}/`} key={category.slug}>
               <p className="eyebrow">Coloring Pages</p>
               <h2>{category.name}</h2>
               <p>{category.description}</p>
               <span className="text-link">Explore {category.name} →</span>
-            </Link>
+            </a>
           ) : (
             <article className="category-card category-card-coming" key={category.slug}>
               <p className="eyebrow">Coloring Pages · Coming soon</p>

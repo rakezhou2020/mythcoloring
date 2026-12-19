@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import Script from "next/script";
 import { JsonLd } from "../components/json-ld";
 import { siteName, siteUrl } from "../lib/seo";
@@ -52,34 +51,34 @@ gtag('config', 'G-SXX19XB9FJ');`}
           Skip to content
         </a>
         <header className="site-header wrap">
-          <Link className="brand" href="/" aria-label="Myth Coloring home">
+          <a className="brand" href="/" aria-label="Myth Coloring home">
             <img className="brand-mark" src="/brand-mark.png" alt="" />
             Myth Coloring
-          </Link>
+          </a>
           <nav aria-label="Primary navigation">
-            <Link href="/coloring-pages/">Coloring Pages</Link>
-            <Link href="/themes/">Themes</Link>
-            <Link href="/creatures/">Creatures</Link>
-            <Link href="/videos/">Videos</Link>
+            <a href="/coloring-pages/">Coloring Pages</a>
+            <a href="/themes/">Themes</a>
+            <a href="/creatures/">Creatures</a>
+            <a href="/videos/">Videos</a>
           </nav>
         </header>
         <main id="main">{children}</main>
         <footer className="footer wrap">
-          <Link className="brand" href="/">
+          <a className="brand" href="/">
             Myth Coloring
-          </Link>
+          </a>
           <p>Myths to discover. Creatures to color.</p>
           <nav className="footer-links" aria-label="Footer navigation">
             <div>
               <span>About</span>
-              <Link href="/about/">About MythColoring</Link>
-              <Link href="/contact/">Contact</Link>
-              <Link href="/licensing/">Licensing</Link>
+              <a href="/about/">About MythColoring</a>
+              <a href="/contact/">Contact</a>
+              <a href="/licensing/">Licensing</a>
             </div>
             <div>
               <span>Legal</span>
-              <Link href="/privacy-policy/">Privacy Policy</Link>
-              <Link href="/terms/">Terms of Use</Link>
+              <a href="/privacy-policy/">Privacy Policy</a>
+              <a href="/terms/">Terms of Use</a>
             </div>
           </nav>
           <span>© 2026 Myth Coloring</span>

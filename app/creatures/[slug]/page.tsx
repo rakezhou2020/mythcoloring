@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { publishedCreatures } from "../../../data/creatures";
 import { publishedColoringPages } from "../../../data/coloring-pages";
@@ -344,13 +343,13 @@ export default async function Page({ params }: Props) {
             <h2 id="related-coloring-pages">Related Coloring Pages</h2>
             <p className="section-intro">Continue with other free printable designs from our growing collection.</p>
           </div>
-          <Link className="text-link" href="/coloring-pages/">
+          <a className="text-link" href="/coloring-pages/">
             Browse all coloring pages →
-          </Link>
+          </a>
         </div>
         {relatedPages.length > 0 ? <ColoringGrid items={relatedPages} randomize limit={4} /> : <p className="catalog-note">More coloring pages are being prepared.</p>}
         <p className="hub-link">
-          Looking for stories too? Explore our <Link href="/creatures/">mythical creature coloring pages</Link> and creature notes.
+          Looking for stories too? Explore our <a href="/creatures/">mythical creature coloring pages</a> and creature notes.
         </p>
       </section>
     </div>

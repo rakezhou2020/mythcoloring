@@ -1,13 +1,12 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import type { StandardColoringPage } from "../data/types";
+import { StandardCard, type CardItem } from "./standard-card";
 
 const PAGE_SIZE = 60;
 
 type Props = {
-  items: StandardColoringPage[];
+  items: CardItem[];
 };
 
 /** Category catalog grid with a fixed, device-independent page size. */
@@ -27,15 +26,8 @@ export function StandardCategoryGrid({ items }: Props) {
   return (
     <>
       <div className="standard-page-grid">
-        {displayedItems.map((page) => (
-          <Link className="standard-page-card" key={page.slug} href={`/coloring-pages/${page.categorySlug}/${page.slug}/`}>
-            <div className="standard-card-art">
-              <img src={page.lineArtImage} alt={page.imageAlt} width={600} height={750} />
-              <img className="standard-card-color" src={page.colorImage} alt="" width={600} height={750} aria-hidden="true" />
-              <span className="preview-hint" aria-hidden="true">View color artwork</span>
-            </div>
-            <span>{page.title}</span>
-          </Link>
+        {displayedItems.map(item => (
+          <StandardCard key={item.slug} item={item} className="standard-page-card" />
         ))}
       </div>
       {totalPages > 1 && (

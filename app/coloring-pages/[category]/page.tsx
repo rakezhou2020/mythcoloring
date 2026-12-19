@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { cardData } from "../../../lib/card-data";
 import { notFound } from "next/navigation";
 import { Breadcrumbs } from "../../../components/breadcrumbs";
 import { StandardCategoryGrid } from "../../../components/standard-category-grid";
@@ -61,19 +61,19 @@ export default async function CategoryPage({ params }: Props) {
       {halloweenAnswer && <section className="prose entity-summary"><h2>What are Halloween coloring pages?</h2><p>{halloweenAnswer}</p></section>}
       {halloweenGroups.length ? (
         <div className="halloween-theme-groups">
-          {halloweenGroups.map((group) => <section key={group.title} aria-labelledby={group.title.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}><div className="halloween-theme-heading"><h2 id={group.title.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}>{group.title}</h2><p>{group.description}</p></div><StandardCategoryGrid items={group.pages} /></section>)}
+          {halloweenGroups.map((group) => <section key={group.title} aria-labelledby={group.title.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}><div className="halloween-theme-heading"><h2 id={group.title.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}>{group.title}</h2><p>{group.description}</p></div><StandardCategoryGrid items={group.pages.map(cardData)} /></section>)}
         </div>
       ) : christmasGroups.length ? (
         <div className="halloween-theme-groups">
-          {christmasGroups.map((group) => <section key={group.title} aria-labelledby={group.title.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}><div className="halloween-theme-heading"><h2 id={group.title.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}>{group.title}</h2></div><StandardCategoryGrid items={group.pages} /></section>)}
+          {christmasGroups.map((group) => <section key={group.title} aria-labelledby={group.title.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}><div className="halloween-theme-heading"><h2 id={group.title.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}>{group.title}</h2></div><StandardCategoryGrid items={group.pages.map(cardData)} /></section>)}
         </div>
       ) : pages.length ? (
-        <StandardCategoryGrid items={pages} />
+        <StandardCategoryGrid items={pages.map(cardData)} />
       ) : (
         <section className="empty-state">
           <h2>New pages are growing here.</h2>
           <p>We are preparing the first Flowers &amp; Plants printables. Orchid, Calla Lily, and Lily of the Valley are planned next.</p>
-          <Link className="text-link" href="/coloring-pages/">Browse coloring page categories →</Link>
+          <a className="text-link" href="/coloring-pages/">Browse coloring page categories →</a>
         </section>
       )}
     </div>

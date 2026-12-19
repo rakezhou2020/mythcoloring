@@ -31,3 +31,9 @@ export function displayImageSrc(src: string) {
     ? src.replace(/\.(png|jpe?g)$/i, ".webp")
     : src;
 }
+
+export function cardImageSrc(src: string) {
+  return process.env.NODE_ENV === "production" && /^\/(coloring-pages|products|themes)\//.test(src)
+    ? `/cards${src}.webp`
+    : displayImageSrc(src);
+}
