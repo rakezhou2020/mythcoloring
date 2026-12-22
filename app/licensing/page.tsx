@@ -29,7 +29,7 @@ export default function Page() {
         <h2>Licensing and collaboration</h2>
         <p>
           For licensing, poster, publishing, or collaboration enquiries, email{" "}
-          <a href="mailto:rakezhou2020@gmail.com">rakezhou2020@gmail.com</a> with
+          <a href="mailto:raldgeine@outlook.com">raldgeine@outlook.com</a> with
           a short description of your intended use.
         </p>
       </div>

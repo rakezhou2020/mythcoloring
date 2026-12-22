@@ -25,7 +25,7 @@ export default function Page() {
         <p>
           For questions, feedback, licensing enquiries, or collaboration ideas,
           email us at{" "}
-          <a href="mailto:rakezhou2020@gmail.com">rakezhou2020@gmail.com</a>.
+          <a href="mailto:raldgeine@outlook.com">raldgeine@outlook.com</a>.
         </p>
       </div>
     </div>
