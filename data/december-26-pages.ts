@@ -1,0 +1,28 @@
+import { decemberPages } from "./december-pages";
+
+export const december26Pages = decemberPages(26, [
+  ["chibi-jester", "anime-character-art", "Chibi Jester", "Chibi jester skipping in a floppy hat with curled points", "1532a.png", "1532b.png"],
+  ["flower-crown-girl", "anime-character-art", "Flower Crown Girl", "Flower crown girl with little wings above a wreath of blossoms", "1533a.png", "1533b.png"],
+  ["loop-hairstyle-princess", "anime-character-art", "Loop Hairstyle Princess", "Loop hairstyle princess in a long dress with two loops of hair", "1534a.png", "1534b.png"],
+  ["sushi-chef-girl", "anime-character-art", "Sushi Chef Girl", "Sushi chef girl holding a cleaver and chopsticks under flying sushi", "1535a.png", "1535b.png"],
+  ["little-serpent-girl", "fantasy-creatures", "Little Serpent Girl", "Little serpent girl with a coiled tail and a tiny winged companion", "1536a.png", "1536b.png"],
+  ["star-wand-witch", "anime-character-art", "Star Wand Witch", "Star wand witch with a crescent hat and an ornate staff", "1537a.png", "1537b.png"],
+  ["goggle-wizard", "anime-character-art", "Goggle Wizard", "Goggle wizard in a pointed hat holding a floating spell", "1538a.jpeg", "1538b.png"],
+  ["moon-spirit-musician", "anime-character-art", "Moon Spirit Musician", "Moon spirit musician carrying a stringed instrument beside a round moon", "1539a.png", "1539b.png"],
+  ["little-water-sprite", "anime-character-art", "Little Water Sprite", "Little water sprite with twin curls and a tiny sea creature", "1540a.png", "1540b.png"],
+  ["little-bat-imp", "fantasy-creatures", "Little Bat Imp", "Little bat imp with tiny wings and pointed ears", "1541a.png", "1541b.png"],
+  ["octopus-bat-princess", "fantasy-creatures", "Octopus Bat Princess", "Octopus bat princess with curling tentacles and small winged friends", "1542a.png", "1542b.png"],
+  ["moon-horn-princess", "anime-character-art", "Moon Horn Princess", "Moon horn princess with an elaborate headdress and flowing sleeves", "1543a.png", "1543b.png"],
+  ["starfish-mermaid", "fantasy-creatures", "Starfish Mermaid", "Starfish mermaid with a star in her hair and a curled tail", "1544a.png", "1544b.png"],
+  ["crowned-mermaid", "fantasy-creatures", "Crowned Mermaid", "Crowned mermaid with flowing curls and a little fish", "1545a.png", "1545b.png"],
+  ["trident-sea-guard", "fantasy-warriors", "Trident Sea Guard", "Trident sea guard with a pointed crown and a fish overhead", "1546a.png", "1546b.png"],
+  ["many-tailed-fox-girl", "fantasy-creatures", "Many Tailed Fox Girl", "Many tailed fox girl curled up among fluffy tails", "1547a.png", "1547b.png"],
+  ["little-potion-witch", "anime-character-art", "Little Potion Witch", "Little potion witch with a pointed hat and a curious cat", "1548a.png", "1548b.png"],
+  ["spirit-companion-girl", "anime-character-art", "Spirit Companion Girl", "Spirit companion girl with a floating ghost and an ornate hairpin", "1549a.png", "1549b.png"],
+  ["little-winged-vampire", "fantasy-creatures", "Little Winged Vampire", "Little winged vampire sitting with a tiny bat companion", "1550a.png", "1550b.png"],
+  ["bandaged-bat-girl", "halloween", "Bandaged Bat Girl", "Bandaged bat girl with little wings and a cross in her hair", "1551a.png", "1551b.png"],
+  ["antlered-winged-sprite", "fantasy-creatures", "Antlered Winged Sprite", "Antlered winged sprite with tall branching horns and tiny wings", "1552a.png", "1552b.png"],
+  ["flame-wing-knight", "fantasy-warriors", "Flame Wing Knight", "Flame wing knight with swept hair and spiked armor", "1553a.png", "1553b.png"],
+  ["winged-elf-in-a-santa-hat", "christmas", "Winged Elf in a Santa Hat", "Winged elf in a Santa hat sitting on a starry cushion with a gift", "1554a.png", "1554b.png"],
+  ["little-flower-fairy", "fantasy-creatures", "Little Flower Fairy", "Little flower fairy with curled hair and petal shaped wings", "1555a.png", "1555b.png"],
+]);
