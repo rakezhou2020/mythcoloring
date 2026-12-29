@@ -81,6 +81,24 @@ export const standardColoringCategories: StandardColoringCategory[] = [
 const imageOrigin = "https://images.mythcoloring.com";
 
 export const standardColoringPages: StandardColoringPage[] = [
+  {
+    slug: "capybara-hot-spring",
+    categorySlug: "animals",
+    title: "Capybara in a Hot Spring Coloring Page",
+    shortIntroduction: "Two mandarins bob in the water. Can you spot the third? This sleepy capybara has found a way to keep one dry while it rests its paws on a smooth stone.",
+    coloringTips: [
+      "Start with light caramel fur, then press a little harder under the chin and around the paws.",
+      "Give all three mandarins orange skins and small green leaves. Leave a dot of white on each fruit for shine.",
+      "Follow the ripples with short turquoise strokes. Leave a narrow white ring around each floating mandarin.",
+    ],
+    lineArtImage: "/coloring-pages/animals/capybara-hot-spring/line-art.png",
+    colorImage: "/coloring-pages/animals/capybara-hot-spring/color.png",
+    imageAlt: "A capybara balancing a mandarin on its head in a hot spring beneath bamboo leaves",
+    seo: { title: "Capybara in a Hot Spring Coloring Page – Free Printable", description: "Print a free capybara coloring page with three mandarins, bamboo and gentle ripples. Try the color guide or choose your own colors." },
+    relatedSlugs: ["round-hen", "cheeky-duck", "happy-snail"],
+    featured: true,
+    status: "published",
+  },
   ...october29Pages,
   ...november1ThanksgivingPages,
   ...november2ChristmasPages,
