@@ -1,3 +1,4 @@
+import { vpsPages } from "./vps-pages";
 import type {
   ContentTheme,
   StandardColoringCategory,
@@ -81,6 +82,7 @@ export const standardColoringCategories: StandardColoringCategory[] = [
 const imageOrigin = "https://images.mythcoloring.com";
 
 export const standardColoringPages: StandardColoringPage[] = [
+  ...vpsPages,
   {
     slug: "capybara-hot-spring",
     categorySlug: "animals",

@@ -33,6 +33,12 @@ export function displayImageSrc(src: string) {
 }
 
 export function cardImageSrc(src: string) {
+  if (src.startsWith("https://images.mythcoloring.com/pages/") && src.endsWith("-full.webp")) {
+    return src.replace(/-full\.webp$/, ".webp");
+  }
+  if (src.startsWith("https://images.mythcoloring.com/pages/") && src.endsWith(".png")) {
+    return src.slice(0, -4) + ".webp";
+  }
   return process.env.NODE_ENV === "production" && /^\/(coloring-pages|products|themes)\//.test(src)
     ? `/card-previews${src}.webp`
     : displayImageSrc(src);

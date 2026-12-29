@@ -13,7 +13,7 @@ export function StandardColoringPage({ page }: { page: StandardColoringPage }) {
   async function printCurrentImage() {
     trackColoringEvent("print_coloring_page", { slug: page.slug, category: page.categorySlug, title: page.title });
     // Open synchronously from the click so browsers do not block the window,
-    // then print a local document once the original PNG bytes have loaded.
+    // then print a local document once the full image has loaded.
     const popup = window.open("", "_blank");
     if (!popup) return;
     popup.opener = null;
@@ -49,7 +49,20 @@ export function StandardColoringPage({ page }: { page: StandardColoringPage }) {
     trackColoringEvent("download_coloring_page", { slug: page.slug, category: page.categorySlug, title: page.title });
     const response = await fetch(image);
     if (!response.ok) return;
-    const blob = await response.blob();
+    let blob = await response.blob();
+    if (image.endsWith(".webp") || blob.type === "image/webp") {
+      const bitmap = await createImageBitmap(blob);
+      const canvas = document.createElement("canvas");
+      canvas.width = bitmap.width;
+      canvas.height = bitmap.height;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) { bitmap.close(); return; }
+      ctx.drawImage(bitmap, 0, 0);
+      bitmap.close();
+      blob = await new Promise<Blob>((resolve, reject) =>
+        canvas.toBlob(data => data ? resolve(data) : reject(new Error("PNG conversion failed")), "image/png")
+      );
+    }
     const objectUrl = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = objectUrl;

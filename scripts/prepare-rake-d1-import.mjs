@@ -30,6 +30,14 @@ const load = (filename) => {
 };
 const pagesData = load("data/coloring-pages.ts");
 const standardData = load("data/standard-coloring-pages.ts");
+if (process.argv.includes("--catalog")) {
+  process.stdout.write(JSON.stringify({
+    categories: standardData.publishedStandardColoringCategories.map(c => c.slug),
+    pages: standardData.standardColoringPages,
+    vps: load("data/vps-pages.ts").vpsPages,
+  }));
+  process.exit(0);
+}
 const themesData = load("data/themes.ts");
 const creaturesData = load("data/creatures.ts");
 const stableId = (scope, key) => {
@@ -128,9 +136,14 @@ const hasBlockingProblems = missingSlugs.length || duplicateSlugs.size || imageI
 // Wrangler's remote D1 SQL-file importer manages atomicity itself and rejects
 // explicit BEGIN/COMMIT statements, so emit idempotent statements only.
 const sqlLines = [];
-for (const category of categories) sqlLines.push(`INSERT INTO categories (id,name,slug,description,sort_order,status) VALUES (${[category.id, category.name, category.slug, category.description, 0, category.status].map(sql).join(",")}) ON CONFLICT(slug) DO UPDATE SET name=excluded.name,description=excluded.description,sort_order=excluded.sort_order,status=excluded.status,updated_at=CURRENT_TIMESTAMP;`);
-for (const theme of themes) sqlLines.push(`INSERT INTO themes (id,name,slug,cover_url,short_description,long_description,status) VALUES (${[theme.id, theme.name, theme.slug, theme.heroImage, theme.shortDescription, theme.longDescription, theme.status].map(sql).join(",")}) ON CONFLICT(slug) DO UPDATE SET name=excluded.name,cover_url=excluded.cover_url,short_description=excluded.short_description,long_description=excluded.long_description,status=excluded.status,updated_at=CURRENT_TIMESTAMP;`);
+const scopedKeys = new Set(process.argv.filter(x => x.startsWith("--key=")).map(x => x.slice(6)));
+for (const key of scopedKeys) {
+  if (!pageRows.some(row => row.sourceKey === key)) throw new Error("Unknown page key: " + key);
+}
+if (!scopedKeys.size) for (const category of categories) sqlLines.push(`INSERT INTO categories (id,name,slug,description,sort_order,status) VALUES (${[category.id, category.name, category.slug, category.description, 0, category.status].map(sql).join(",")}) ON CONFLICT(slug) DO UPDATE SET name=excluded.name,description=excluded.description,sort_order=excluded.sort_order,status=excluded.status,updated_at=CURRENT_TIMESTAMP;`);
+if (!scopedKeys.size) for (const theme of themes) sqlLines.push(`INSERT INTO themes (id,name,slug,cover_url,short_description,long_description,status) VALUES (${[theme.id, theme.name, theme.slug, theme.heroImage, theme.shortDescription, theme.longDescription, theme.status].map(sql).join(",")}) ON CONFLICT(slug) DO UPDATE SET name=excluded.name,cover_url=excluded.cover_url,short_description=excluded.short_description,long_description=excluded.long_description,status=excluded.status,updated_at=CURRENT_TIMESTAMP;`);
 for (const page of pageRows) {
+  if (scopedKeys.size && !scopedKeys.has(page.sourceKey)) continue;
   const pageId = stableId("page", page.sourceKey); const values = [pageId, page.contentType, page.title, page.slug, page.creatureSlug, page.shortDescription, "", page.lineArtUrl, page.colorReferenceUrl, page.finishedUrl, page.thumbnailUrl, page.printPdfUrl, page.productType, page.difficulty, page.colorCount, page.seoTitle, page.metaDescription, page.canonical, page.featured ? 1 : 0, page.status, 0, page.sourceKey];
   sqlLines.push(`INSERT INTO coloring_pages (id,content_type,title,slug,creature_slug,short_description,long_description,line_art_url,color_reference_url,finished_url,thumbnail_url,print_pdf_url,product_type,difficulty,color_count,seo_title,meta_description,canonical,featured,status,sort_order,source_key) VALUES (${values.map(sql).join(",")}) ON CONFLICT(source_key) DO UPDATE SET content_type=excluded.content_type,title=excluded.title,slug=excluded.slug,creature_slug=excluded.creature_slug,short_description=excluded.short_description,line_art_url=excluded.line_art_url,color_reference_url=excluded.color_reference_url,finished_url=excluded.finished_url,thumbnail_url=excluded.thumbnail_url,print_pdf_url=excluded.print_pdf_url,product_type=excluded.product_type,difficulty=excluded.difficulty,color_count=excluded.color_count,seo_title=excluded.seo_title,meta_description=excluded.meta_description,canonical=excluded.canonical,featured=excluded.featured,status=excluded.status,updated_at=CURRENT_TIMESTAMP;`);
   if (page.categorySlug) sqlLines.push(`INSERT OR REPLACE INTO page_categories (page_id,category_id,is_primary) VALUES (${sql(pageId)},${sql(stableId("category", page.categorySlug))},1);`);
