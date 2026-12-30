@@ -33,8 +33,8 @@ export function displayImageSrc(src: string) {
 }
 
 export function cardImageSrc(src: string) {
-  if (src.startsWith("https://images.mythcoloring.com/pages/") && src.endsWith("-full.webp")) {
-    return src.replace(/-full\.webp$/, ".webp");
+  if (src.startsWith("https://images.mythcoloring.com/pages/") && /-full\.webp(?:\?|$)/.test(src)) {
+    return src.replace(/-full\.webp(?:\?.*)?$/, ".webp");
   }
   if (src.startsWith("https://images.mythcoloring.com/pages/") && src.endsWith(".png")) {
     return src.slice(0, -4) + ".webp";

@@ -50,7 +50,7 @@ export function StandardColoringPage({ page }: { page: StandardColoringPage }) {
     const response = await fetch(image);
     if (!response.ok) return;
     let blob = await response.blob();
-    if (image.endsWith(".webp") || blob.type === "image/webp") {
+    if (image.split("?")[0].endsWith(".webp") || blob.type === "image/webp") {
       const bitmap = await createImageBitmap(blob);
       const canvas = document.createElement("canvas");
       canvas.width = bitmap.width;

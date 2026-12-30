@@ -376,7 +376,7 @@ export const vpsPages: StandardColoringPage[] = [
       "title": "Squirrel with an Acorn Coloring Page",
       "description": "A squirrel holds a single acorn against its chest beneath a huge curled tail. Print this free coloring sheet and use the color example for inspiration."
     },
-    "lineArtImage": "https://images.mythcoloring.com/pages/animals/squirrel-with-an-acorn/682c34db07d3125d/line-art-full.webp",
+    "lineArtImage": "https://images.mythcoloring.com/pages/animals/squirrel-with-an-acorn/682c34db07d3125d/line-art-full.webp?v=2",
     "colorImage": "https://images.mythcoloring.com/pages/animals/squirrel-with-an-acorn/682c34db07d3125d/color-full.webp",
     "featured": false,
     "status": "published"
