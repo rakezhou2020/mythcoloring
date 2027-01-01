@@ -5,6 +5,7 @@ import { siteName, siteUrl } from "../lib/seo";
 import "./globals.css";
 export const metadata: Metadata = {
   metadataBase: new URL("https://mythcoloring.com"),
+  other: { Trafficstars: "95881" },
   title: { default: "Myth Coloring", template: "%s | Myth Coloring" },
   description:
     "Free mythical creature coloring pages and the stories behind them.",
